@@ -1,5 +1,5 @@
 // Deployed only to jini-seniorgram's existing Functions environment.
-// It never exposes or migrates OPENAI_API_KEY, or enables the old Seniorgram app.
+// The dedicated key takes precedence; the shared key remains a migration fallback.
 import type {Config} from '@netlify/functions';
 const endpoint='https://ricajdduwdmfjunkdihw.supabase.co/functions/v1/silver-studio';
 const enc=new TextEncoder();
@@ -12,7 +12,7 @@ const tones:Record<string,string>={warm:'따뜻하고 다정하게',plain:'담�
 const styles:Record<string,string>={illustration:'a warm, clear illustration',watercolor:'a soft watercolor painting with visible paper texture',photo:'a natural photographic scene with realistic light'};
 const operations:Record<string,string>={create:'주어진 소재로 새로운 초안을 작성한다.',shorten:'원문의 의미와 사실을 유지하며 분량을 절반 안팎으로 줄인다.',warmer:'원문의 의미와 사실을 유지하며 더 따뜻하고 다정한 표현으로 다듬는다.',polish:'원문의 의미·사실·말투를 유지하며 어색한 표현과 맞춤법만 다듬는다.'};
 export default async (req:Request)=>{
- const secret=Netlify.env.get('SILVER_RELAY_SECRET'),key=Netlify.env.get('OPENAI_API_KEY');
+ const secret=Netlify.env.get('SILVER_RELAY_SECRET'),key=Netlify.env.get('SILVER_OPENAI_API_KEY')||Netlify.env.get('OPENAI_API_KEY');
  if(req.method!=='POST'||!secret||!key||Netlify.env.get('SILVER_STUDIO_ENABLED')!=='true')return;
  const raw=await req.text();if(raw.length>2000)return;
  const time=req.headers.get('x-silver-timestamp')||'',sig=req.headers.get('x-silver-signature')||'';
